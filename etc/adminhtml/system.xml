@@ -6,6 +6,15 @@
             <label>Punchout B2B</label>
             <tab>punchout2go</tab>
             <resource>TradeCentric_PunchoutB2b::config_purchaseorder</resource>
+            <group id="company" translate="label" type="text" sortOrder="50" showInDefault="1" showInWebsite="1" showInStore="0">
+                <label>Company Assignment</label>
+                <field id="allowed_companies" translate="label comment" type="multiselect" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="0" canRestore="1">
+                    <label>Allowed Companies</label>
+                    <source_model>TradeCentric\PunchoutB2b\Model\Config\Source\Company</source_model>
+                    <can_be_empty>1</can_be_empty>
+                    <comment>Companies a PunchOut setup request may assign to a new customer on this website. Requests naming any other company create the customer without a company, and the attempt is logged. Leave empty to ignore company assignment from PunchOut. A PunchOut start never changes an existing customer's company.</comment>
+                </field>
+            </group>
             <group id="system" translate="label" type="text" sortOrder="100" showInDefault="1" showInWebsite="1" showInStore="1">
                 <label>System</label>
                 <field id="version" translate="label" type="text" sortOrder="110" showInDefault="1" showInWebsite="1" showInStore="1">

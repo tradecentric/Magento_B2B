@@ -1,5 +1,9 @@
 TradeCentric - PunchOut-B2B
 ===========
+### 3.0.4 (unreleased)
+* CN-1646: A PunchOut setup request assigns a company to a new customer only if the company is in the new Punchout B2B > Company Assignment > Allowed Companies setting for the store's website; other companies are ignored and logged. The list is empty by default, so stores that receive a company in setup requests must fill it in after upgrading
+* CN-1646: A PunchOut start no longer changes an existing customer's company
+
 ### 3.0.2 (2025-02-26)
 * PBR-2329 Added ACL support for Role management
 
