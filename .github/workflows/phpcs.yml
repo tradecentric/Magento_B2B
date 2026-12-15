@@ -45,6 +45,9 @@ jobs:
       - name: Install dependencies
         run: composer update --no-interaction --prefer-dist --no-progress
         env:
+          # PHP 8.1 only: the Laminas releases that fix recent security advisories need PHP 8.2+, so Composer would
+          # find nothing to install. This job only checks code style; nothing it installs is released.
+          COMPOSER_NO_BLOCKING: ${{ matrix.php-version == '8.1' && '1' || '0' }}
           COMPOSER_AUTH: '{"http-basic": {"repo.magento.com": {"username": "${{ secrets.MAGENTO_REPO_USERNAME }}", "password": "${{ secrets.MAGENTO_REPO_PASSWORD }}"}}}'
 
       - name: Run PHPCS
