@@ -10,6 +10,10 @@
         </arguments>
     </virtualType>
 
+    <type name="Punchout2Go\Punchout\Model\PunchoutSessionCollector\CustomerHandler\CustomerService">
+        <plugin name="tradecentric_punchoutb2b_keep_existing_customer_company" type="TradeCentric\PunchoutB2b\Plugin\KeepExistingCustomerCompany"/>
+    </type>
+
     <virtualType name="TradeCentric\PunchoutB2b\Block\Forms\Config\Version" type="TradeCentric\Version\Block\Forms\Config\Version">
         <arguments>
             <argument name="helper" xsi:type="object">TradeCentric\PunchoutB2b\Helper\Module</argument>

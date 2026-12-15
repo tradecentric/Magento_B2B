@@ -4,8 +4,12 @@ declare(strict_types=1);
 namespace TradeCentric\PunchoutB2b\Model\PunchoutSessionCollector\CustomerHandler\DataExtractors;
 
 use Magento\Company\Api\CompanyRepositoryInterface;
+use Magento\Framework\App\ObjectManager;
 use Magento\Framework\Exception\NoSuchEntityException;
+use Magento\Store\Model\StoreManagerInterface;
+use Punchout2Go\Punchout\Api\LoggerInterface;
 use Punchout2Go\Punchout\Model\DataExtractorInterface;
+use TradeCentric\PunchoutB2b\Model\Config\AllowedCompanies;
 
 /**
  * Class CompanyParams
@@ -19,11 +23,37 @@ class CompanyParams implements DataExtractorInterface
     protected $companyRepository;
 
     /**
-     * @param CompanyRepositoryInterface $companyRepository
+     * @var AllowedCompanies
      */
-    public function __construct(CompanyRepositoryInterface $companyRepository)
-    {
+    private $allowedCompanies;
+
+    /**
+     * @var StoreManagerInterface
+     */
+    private $storeManager;
+
+    /**
+     * @var LoggerInterface
+     */
+    private $logger;
+
+    /**
+     * @param CompanyRepositoryInterface $companyRepository
+     * @param AllowedCompanies|null $allowedCompanies
+     * @param StoreManagerInterface|null $storeManager
+     * @param LoggerInterface|null $logger
+     */
+    public function __construct(
+        CompanyRepositoryInterface $companyRepository,
+        ?AllowedCompanies $allowedCompanies = null,
+        ?StoreManagerInterface $storeManager = null,
+        ?LoggerInterface $logger = null
+    ) {
+        $objectManager = ObjectManager::getInstance();
         $this->companyRepository = $companyRepository;
+        $this->allowedCompanies = $allowedCompanies ?: $objectManager->get(AllowedCompanies::class);
+        $this->storeManager = $storeManager ?: $objectManager->get(StoreManagerInterface::class);
+        $this->logger = $logger ?: $objectManager->get(LoggerInterface::class);
     }
 
     /**
@@ -33,12 +63,12 @@ class CompanyParams implements DataExtractorInterface
     public function extract(array $params): array
     {
         $result = [];
-        if (!isset($params['custom']['default_company'])) {
+        $companyId = (int) ($params['custom']['default_company'] ?? 0);
+        if ($companyId <= 0 || !$this->isAllowedForCurrentWebsite($companyId)) {
             return $result;
         }
-        $companyId = $params['custom']['default_company'];
         try {
-            $company = $this->companyRepository->get((int) $companyId);
+            $company = $this->companyRepository->get($companyId);
         } catch (NoSuchEntityException $e) {
             return $result;
         }
@@ -48,5 +78,22 @@ class CompanyParams implements DataExtractorInterface
             ]
         ];
         return $result;
+    }
+
+    /**
+     * @param int $companyId
+     * @return bool
+     */
+    private function isAllowedForCurrentWebsite(int $companyId): bool
+    {
+        $website = $this->storeManager->getWebsite();
+        if ($this->allowedCompanies->isAllowed($companyId, (int) $website->getId())) {
+            return true;
+        }
+        $this->logger->log(
+            'PunchOut company assignment ignored: the company is not in Allowed Companies for this website.',
+            ['company_id' => $companyId, 'website_code' => $website->getCode()]
+        );
+        return false;
     }
 }
